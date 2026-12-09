@@ -25,7 +25,7 @@ Database::Database() : conn_(build_connection_string()) {}
 
 void Database::ensure_schema() {
     pqxx::work tx{conn_};
-    tx.exec0(
+    tx.exec(
         "CREATE TABLE IF NOT EXISTS students ("
         "id INTEGER PRIMARY KEY, "
         "name VARCHAR(50) NOT NULL, "
