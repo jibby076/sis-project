@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_USER: sis_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: sis_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sis_user -d sis_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      POSTGRES_USER: sis_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: sis_db
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ pkg-config libpqxx-dev
+      - name: Configure
+        run: cmake -S . -B build
+      - name: Build
+        run: cmake --build build
+      - name: Run unit and integration tests
+        run: ctest --test-dir build --output-on-failure
+
+  shellcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint Bash scripts
+        run: shellcheck scripts/*.sh sis
+
+  docker-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the application image
+        run: docker build -t sis-project-app:ci .
