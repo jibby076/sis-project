@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stop the system: remove containers and network. The data volume is kept.
 set -euo pipefail
-
+trap 'echo "ERROR: stop.sh failed at line $LINENO" >&2' ERR
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/.."
 

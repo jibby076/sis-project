@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Show the state of the containers, network and volume.
 set -euo pipefail
-
+trap 'echo "Error: status.sh failed at line $LINENO" >&2' ERR
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
